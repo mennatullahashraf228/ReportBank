@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HU221 — بنك الأسئلة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f13;
+  --surface: #17171e;
+  --surface2: #1e1e28;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f5;
+  --muted: #8888a0;
+  --accent: #7c6af7;
+  --accent2: #a89ef8;
+  --green: #4caf7d;
+  --red: #e05555;
+  --amber: #e8a838;
+  --blue: #4a9cf5;
+  --ch1: #7c6af7;
+  --ch2: #4a9cf5;
+  --ch3: #4caf7d;
+  --ch4: #e8a838;
+  --ch5: #e05555;
+  --ch6: #d06ad4;
+  --r: 12px;
+  --r2: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.6; }
+.screen { display: none; } .screen.active { display: block; }
+.page { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* NAV */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.topbar-title { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+.topbar-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-accent { background: rgba(124,106,247,0.18); color: var(--accent2); }
+
+/* HOME */
+.hero { text-align: center; padding: 2.5rem 0 2rem; }
+.hero h1 { font-size: 28px; font-weight: 600; margin-bottom: 6px; }
+.hero p { color: var(--muted); font-size: 14px; }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1.5rem 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1rem; text-align: center; }
+.stat-n { font-size: 22px; font-weight: 600; color: var(--accent2); }
+.stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 1.5rem 0 0.75rem; }
+
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.1rem; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.card:hover { border-color: var(--border2); background: var(--surface2); }
+.card-icon { font-size: 22px; margin-bottom: 8px; }
+.card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.card.full { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+.card.full .card-icon { margin-bottom: 0; font-size: 20px; }
+.card.full .card-text h3 { margin-bottom: 2px; }
+.card.accent-border { border-color: rgba(124,106,247,0.35); }
+
+/* GROUPS */
+.group-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.1rem 1.25rem; margin-bottom: 10px; cursor: pointer; transition: border-color 0.15s; display: flex; align-items: center; justify-content: space-between; }
+.group-card:hover { border-color: var(--border2); }
+.group-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.group-info { flex: 1; margin-right: 12px; }
+.group-info h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.group-info p { font-size: 12px; color: var(--muted); }
+.group-progress { text-align: left; }
+.group-pct { font-size: 13px; font-weight: 600; }
+.group-bar { height: 4px; width: 80px; background: var(--border); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.group-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+
+/* EXAM */
+.exam-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.exam-counter { font-size: 13px; color: var(--muted); }
+.timer { font-size: 14px; font-weight: 600; background: var(--surface2); border: 1px solid var(--border); padding: 5px 14px; border-radius: 20px; }
+.timer.warn { color: var(--red); border-color: rgba(224,85,85,0.3); }
+.prog-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 1.25rem; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+.q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.4rem; margin-bottom: 1rem; }
+.q-tag { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.q-text { font-size: 16px; line-height: 1.7; }
+.opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1.2rem; }
+.opt { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 13px 16px; cursor: pointer; font-size: 14px; font-family: inherit; color: var(--text); display: flex; align-items: center; gap: 12px; transition: border-color 0.12s, background 0.12s; text-align: right; width: 100%; }
+.opt:hover:not(:disabled) { border-color: var(--border2); background: var(--surface2); }
+.opt-label { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; color: var(--muted); }
+.opt.correct { background: rgba(76,175,125,0.1); border-color: rgba(76,175,125,0.4); }
+.opt.correct .opt-label { background: var(--green); border-color: var(--green); color: #fff; }
+.opt.wrong { background: rgba(224,85,85,0.1); border-color: rgba(224,85,85,0.35); }
+.opt.wrong .opt-label { background: var(--red); border-color: var(--red); color: #fff; }
+.opt.reveal-correct { background: rgba(76,175,125,0.06); border-color: rgba(76,175,125,0.25); }
+.expl-box { background: rgba(74,156,245,0.08); border: 1px solid rgba(74,156,245,0.2); border-radius: var(--r2); padding: 1rem; font-size: 13px; color: #a0c8f8; line-height: 1.7; margin-bottom: 1.2rem; display: none; }
+.nav-row { display: flex; gap: 10px; justify-content: space-between; }
+
+/* RESULT */
+.result-hero { text-align: center; padding: 2.5rem 0 1.5rem; }
+.big-score { font-size: 64px; font-weight: 700; line-height: 1; }
+.big-score.pass { color: var(--green); }
+.big-score.fail { color: var(--red); }
+.result-lbl { font-size: 15px; color: var(--muted); margin-top: 8px; }
+.breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1.5rem 0; }
+.bk-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 1rem; text-align: center; }
+.bk-n { font-size: 22px; font-weight: 600; }
+.bk-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.result-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+
+/* REVIEW */
+.rev-filter { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.pill { padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; background: transparent; color: var(--muted); font-family: inherit; transition: all 0.12s; }
+.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+.rev-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.1rem; margin-bottom: 10px; }
+.rev-item.wrong-item { border-color: rgba(224,85,85,0.25); }
+.status-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; display: inline-block; margin-bottom: 8px; }
+.sb-correct { background: rgba(76,175,125,0.15); color: #7dcfa8; }
+.sb-wrong { background: rgba(224,85,85,0.15); color: #f08080; }
+.sb-skip { background: rgba(232,168,56,0.15); color: #e8c070; }
+.rev-q { font-size: 14px; margin-bottom: 6px; line-height: 1.65; }
+.rev-ans { font-size: 12px; color: var(--muted); }
+.rev-ans span { color: var(--text); font-weight: 500; }
+
+/* BROWSE */
+.search-input { width: 100%; padding: 11px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); font-size: 14px; color: var(--text); font-family: inherit; direction: rtl; outline: none; margin-bottom: 12px; }
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--muted); }
+.browse-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 1rem 1.1rem; margin-bottom: 8px; }
+.browse-item:hover { border-color: var(--border2); }
+.browse-q { font-size: 14px; margin-bottom: 6px; line-height: 1.6; }
+.browse-ans { font-size: 12px; color: var(--muted); }
+.browse-ans span { color: var(--green); font-weight: 500; }
+.no-results { text-align: center; color: var(--muted); font-size: 14px; padding: 3rem 0; }
+
+/* HISTORY */
+.hist-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1rem 1.25rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.hist-score { font-size: 22px; font-weight: 700; }
+.hist-score.pass { color: var(--green); } .hist-score.fail { color: var(--red); }
+.hist-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* SETTINGS */
+.set-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.set-row:last-child { border-bottom: none; }
+.set-label { font-size: 14px; }
+.set-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+input[type="number"] { width: 72px; padding: 7px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r2); font-size: 14px; color: var(--text); font-family: inherit; text-align: center; outline: none; }
+input[type="number"]:focus { border-color: var(--accent); }
+.toggle { width: 44px; height: 24px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 12px; cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: #fff; border-radius: 50%; top: 2px; right: 2px; transition: right 0.2s; }
+.toggle.on::after { right: calc(100% - 20px); }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border: 1px solid var(--border2); border-radius: var(--r2); background: transparent; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; transition: all 0.12s; }
+.btn:hover { background: var(--surface2); border-color: var(--border2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn.sm { padding: 7px 14px; font-size: 13px; }
+.btn.danger { border-color: rgba(224,85,85,0.4); color: var(--red); }
+.btn.danger:hover { background: rgba(224,85,85,0.1); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.chapter-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; margin-bottom: 6px; }
+
+/* CHAPTER COLORS */
+.ch1 { color: var(--ch1); } .ch2 { color: var(--ch2); } .ch3 { color: var(--ch3); }
+.ch4 { color: var(--ch4); } .ch5 { color: var(--ch5); } .ch6 { color: var(--ch6); }
+.bg-ch1 { background: rgba(124,106,247,0.15); color: #a89ef8; }
+.bg-ch2 { background: rgba(74,156,245,0.15); color: #7ab8f8; }
+.bg-ch3 { background: rgba(76,175,125,0.15); color: #7dcfa8; }
+.bg-ch4 { background: rgba(232,168,56,0.15); color: #e8c070; }
+.bg-ch5 { background: rgba(224,85,85,0.15); color: #f08080; }
+.bg-ch6 { background: rgba(208,106,212,0.15); color: #e090e4; }
+.dot-ch1 { background: var(--ch1); } .dot-ch2 { background: var(--ch2); }
+.dot-ch3 { background: var(--ch3); } .dot-ch4 { background: var(--ch4); }
+.dot-ch5 { background: var(--ch5); } .dot-ch6 { background: var(--ch6); }
+.bar-ch1 { background: var(--ch1); } .bar-ch2 { background: var(--ch2); }
+.bar-ch3 { background: var(--ch3); } .bar-ch4 { background: var(--ch4); }
+.bar-ch5 { background: var(--ch5); } .bar-ch6 { background: var(--ch6); }
+
+@media (max-width: 480px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(3, 1fr); }
+  .breakdown { grid-template-columns: repeat(3, 1fr); }
+  .big-score { font-size: 52px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="homeScreen" class="screen active">
+<div class="topbar">
+  <div><div class="topbar-title">HU221 — Report Writing</div><div class="topbar-sub">Dr. Rania Mohamed | كلية الحاسبات والذكاء الاصطناعي</div></div>
+  <span class="badge badge-accent">200 سؤال</span>
+</div>
+<div class="page">
+  <div class="hero">
+    <h1>بنك الأسئلة 📚</h1>
+    <p>ذاكر، اتحدى نفسك، وتابع تقدمك</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n" id="statAttempts">0</div><div class="stat-l">امتحانات</div></div>
+    <div class="stat"><div class="stat-n" id="statBest">—</div><div class="stat-l">أعلى نتيجة</div></div>
+    <div class="stat"><div class="stat-n" id="statAvg">—</div><div class="stat-l">متوسط</div></div>
+  </div>
+
+  <div class="section-title">امتحانات</div>
+  <div class="card-grid">
+    <div class="card accent-border" onclick="startRandomExam()">
+      <div class="card-icon">⚡</div>
+      <h3>امتحان عشوائي</h3>
+      <p id="randomLabel">60 سؤال من البنك الكامل مع توقيت</p>
+    </div>
+    <div class="card" onclick="showScreen('groupsScreen')">
+      <div class="card-icon">📅</div>
+      <h3>مجموعات الدراسة</h3>
+      <p>4 مجموعات، 50 سؤال في كل مجموعة</p>
+    </div>
+    <div class="card" onclick="showScreen('customScreen')">
+      <div class="card-icon">🎯</div>
+      <h3>امتحان مخصص</h3>
+      <p>اختار عدد الأسئلة والباب والوقت</p>
+    </div>
+    <div class="card" onclick="showScreen('chaptersScreen')">
+      <div class="card-icon">📖</div>
+      <h3>بالباب</h3>
+      <p>امتحن نفسك باب باب</p>
+    </div>
+  </div>
+
+  <div class="section-title">المراجعة والمتابعة</div>
+  <div class="card-grid">
+    <div class="card full" onclick="showScreen('browseScreen')">
+      <div class="card-icon">🔍</div>
+      <div class="card-text"><h3>تصفح الأسئلة</h3><p>ابحث وراجع كل الأسئلة وإجاباتها</p></div>
+    </div>
+    <div class="card full" onclick="showScreen('historyScreen')">
+      <div class="card-icon">📊</div>
+      <div class="card-text"><h3>سجل النتائج</h3><p>اطلع على امتحاناتك السابقة وتقدمك</p></div>
+    </div>
+    <div class="card full" onclick="showScreen('settingsScreen')">
+      <div class="card-icon">⚙️</div>
+      <div class="card-text"><h3>الإعدادات</h3><p>عدد الأسئلة، الوقت، نسبة النجاح</p></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- GROUPS -->
+<div id="groupsScreen" class="screen">
+<div class="topbar">
+  <button class="btn sm" onclick="showScreen('homeScreen')">→ رجوع</button>
+  <div style="font-size:15px;font-weight:600">مجموعات الدراسة</div>
+  <div style="width:70px"></div>
+</div>
+<div class="page">
+  <p style="color:var(--muted);font-size:13px;margin-bottom:1.5rem">البنك مقسم لـ 4 مجموعات، كل مجموعة 50 سؤال. اذاكر مجموعة كل يوم.</p>
+  <div id="groupsList"></div>
+</div>
+</div>
+
+<!-- CHAPTERS -->
+<div id="chaptersScreen" class="screen">
+<div class="topbar">
+  <button class="btn sm" onclick="showScreen('homeScreen')">→ رجوع</button>
+  <div style="font-size:15px;font-weight:600">الأبواب</div>
+  <div style="width:70px"></div>
+</div>
+<div class="page">
+  <div id="chaptersList"></div>
+</div>
+</div>
+
+<!-- CUSTOM -->
+<div id="customScreen" class="screen">
+<div class="topbar">
+  <button class="btn sm" onclick="showScreen('homeScreen')">→ رجوع</button>
+  <div style="font-size:15px;font-weight:600">امتحان مخصص</div>
+  <div style="width:70px"></div>
+</div>
+<div class="page">
+  <div class="set-row">
+    <div class="set-label">عدد الأسئلة</div>
+    <input type="number" id="cCount" value="30" min="5" max="200">
+  </div>
+  <div class="set-row">
+    <div class="set-label">الوقت (دقيقة)</div>
+    <input type="number" id="cTime" value="45" min="5" max="300">
+  </div>
+  <div class="set-row" style="border-bottom:none">
+    <div class="set-label">الباب</div>
+    <select id="cChapter" style="padding:7px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-family:inherit;font-size:14px;outline:none;">
+      <option value="all">كل الأبواب</option>
+      <option value="0">الباب 1 — مهارات التواصل</option>
+      <option value="1">الباب 2 — عملية كتابة التقارير</option>
+      <option value="2">الباب 3 — هيكل التقرير</option>
+      <option value="3">الباب 4 — الكتابة التقنية</option>
+      <option value="4">الباب 5 — أنواع التقارير</option>
+      <option value="5">الباب 6 — مهارات العرض والسيرة الذاتية</option>
+    </select>
+  </div>
+  <div style="margin-top:2rem;text-align:center">
+    <button class="btn primary" onclick="startCustomExam()">ابدأ الامتحان ⚡</button>
+  </div>
+</div>
+</div>
+
+<!-- EXAM -->
+<div id="examScreen" class="screen">
+<div class="topbar">
+  <div class="exam-counter">سؤال <span id="qIdx">1</span> / <span id="qTot">60</span></div>
+  <div class="timer" id="timerEl">90:00</div>
+  <button class="btn sm danger" onclick="confirmEnd()">إنهاء</button>
+</div>
+<div class="page" style="padding-top:1rem">
+  <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+  <div class="q-card">
+    <div class="q-tag" id="qTag"></div>
+    <div class="q-text" id="qTxt"></div>
+  </div>
+  <div class="opts" id="optsList"></div>
+  <div class="expl-box" id="explBox"></div>
+  <div class="nav-row">
+    <button class="btn" id="prevBtn" onclick="navQ(-1)">← السابق</button>
+    <button class="btn primary" id="nextBtn" onclick="navQ(1)">التالي →</button>
+  </div>
+</div>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen" class="screen">
+<div class="topbar">
+  <div style="font-size:15px;font-weight:600">النتيجة</div>
+</div>
+<div class="page">
+  <div class="result-hero">
+    <div class="big-score" id="bigScore"></div>
+    <div class="result-lbl" id="resultLbl"></div>
+  </div>
+  <div class="breakdown">
+    <div class="bk-item"><div class="bk-n" style="color:var(--green)" id="bkCorrect">0</div><div class="bk-l">✅ صح</div></div>
+    <div class="bk-item"><div class="bk-n" style="color:var(--red)" id="bkWrong">0</div><div class="bk-l">❌ غلط</div></div>
+    <div class="bk-item"><div class="bk-n" style="color:var(--amber)" id="bkSkip">0</div><div class="bk-l">⏭ لم يُجب</div></div>
+  </div>
+  <div class="result-btns">
+    <button class="btn primary" onclick="startRandomExam()">امتحان جديد</button>
+    <button class="btn" onclick="goReview()">مراجعة الإجابات</button>
+    <button class="btn" onclick="showScreen('homeScreen')">الرئيسية</button>
+  </div>
+</div>
+</div>
+
+<!-- REVIEW -->
+<div id="reviewScreen" class="screen">
+<div class="topbar">
+  <button class="btn sm" onclick="showScreen('resultScreen')">→ رجوع</button>
+  <div style="font-size:15px;font-weight:600">مراجعة الإجابات</div>
+  <div style="width:70px"></div>
+</div>
+<div class="page">
+  <div class="rev-filter">
+    <button class="pill active" onclick="filterRev('all',this)">الكل</button>
+    <button class="pill" onclick="filterRev('wrong',this)">الغلط فقط</button>
+    <button class="pill" onclick="filterRev('correct',this)">الصح فقط</button>
+    <button class="pill" onclick="filterRev('skip',this)">لم يُجب</button>
+  </div>
+  <div id="revList"></div>
+</div>
+</div>
+
+<!-- BROWSE -->
+<div id="browseScreen" class="screen">
+<div class="topbar">
+  <button class="btn sm" onclick="showScreen('homeScreen')">→ رجوع</button>
+  <div style="font-size:15px;font-weight:600">تصفح الأسئلة</div>
+  <div style="width:70px"></div>
+</div>
+<div class="page">
+  <input class="search-input" type="text" placeholder="ابحث في الأسئلة..." id="searchEl" oninput="renderBrowse()">
+  <div class="rev-filter" id="browseFilter">
+    <button class="pill active" onclick="setBrowseCh('all',this)">الكل</button>
+    <button class="pill" onclick="setBrowseCh(0,this)">ب١</button>
+    <button class="pill" onclick="setBrowseCh(1,this)">ب٢</button>
+    <button class="pill" onclick="setBrowseCh(2,this)">ب٣</button>
+    <button class="pill" onclick="setBrowseCh(3,this)">ب٤</button>
+    <button class="pill" onclick="setBrowseCh(4,this)">ب٥</button>
+    <button class="pill" onclick="setBrowseCh(5,this)">ب٦</button>
+  </div>
+  <div id="browseList"></div>
+</div>
+</div>
+
+<!-- HISTORY -->
+<div id="historyScreen" class="screen">
+<div class="topbar">
+  <button class="btn sm" onclick="showScreen('homeScreen')">→ رجوع</button>
+  <div style="font-size:15px;font-weight:600">سجل النتائج</div>
+  <button class="btn sm danger" onclick="clearHistory()">مسح</button>
+</div>
+<div class="page">
+  <div id="histList"></div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settingsScreen" class="screen">
+<div class="topbar">
+  <button class="btn sm" onclick="showScreen('homeScreen')">→ رجوع</button>
+  <div style="font-size:15px;font-weight:600">الإعدادات</div>
+  <div style="width:70px"></div>
+</div>
+<div class="page">
+  <div class="set-row">
+    <div><div class="set-label">عدد أسئلة الامتحان العشوائي</div><div class="set-sub">الافتراضي: 60</div></div>
+    <input type="number" id="sCount" value="60" min="10" max="200">
+  </div>
+  <div class="set-row">
+    <div><div class="set-label">وقت الامتحان (دقيقة)</div><div class="set-sub">الافتراضي: 90</div></div>
+    <input type="number" id="sTime" value="90" min="10">
+  </div>
+  <div class="set-row">
+    <div><div class="set-label">نسبة النجاح (%)</div><div class="set-sub">الافتراضي: 60%</div></div>
+    <input type="number" id="sPass" value="60" min="1" max="100">
+  </div>
+  <div class="set-row">
+    <div><div class="set-label">عرض الإجابة الصحيحة فوراً</div></div>
+    <div class="toggle on" id="tReveal" onclick="tog('tReveal')"></div>
+  </div>
+  <div class="set-row">
+    <div><div class="set-label">عرض الشرح</div></div>
+    <div class="toggle on" id="tExpl" onclick="tog('tExpl')"></div>
+  </div>
+  <div class="set-row">
+    <div><div class="set-label">خلط ترتيب الإجابات</div></div>
+    <div class="toggle on" id="tShuffle" onclick="tog('tShuffle')"></div>
+  </div>
+  <div style="text-align:center;margin-top:2rem">
+    <button class="btn primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== QUESTION BANK =====
+const CHAPTERS = [
+  'Chapter 1: Communication Skills',
+  'Chapter 2: The Report Writing Process',
+  'Chapter 3: The Report Structure',
+  'Chapter 4: Technical Writing',
+  'Chapter 5: Types of Reports',
+  'Chapter 6: Presentation Skills & CV'
+];
+const CH_AR = ['مهارات التواصل','عملية كتابة التقارير','هيكل التقرير','الكتابة التقنية','أنواع التقارير','مهارات العرض والسيرة الذاتية'];
+const CH_CLASS = ['bg-ch1','bg-ch2','bg-ch3','bg-ch4','bg-ch5','bg-ch6'];
+const DOT_CLASS = ['dot-ch1','dot-ch2','dot-ch3','dot-ch4','dot-ch5','dot-ch6'];
+const BAR_CLASS = ['bar-ch1','bar-ch2','bar-ch3','bar-ch4','bar-ch5','bar-ch6'];
+
+const RAW = [
+  // CH1 (0) Q1-30
+  {ch:0,t:'What is the Latin root of the word \'communication\'?',o:['Communicatio','Communicare','Communis','Communitas'],c:2},
+  {ch:0,t:'Communication is generally defined as:',o:['The act of speaking to others','The process of understanding and sharing meaning','Writing information on paper','Sending messages through technology'],c:1},
+  {ch:0,t:'The most time-honored form of communication is:',o:['Letter writing','Email','Storytelling','Texting'],c:2},
+  {ch:0,t:'Effective communication requires:',o:['Preparation, practice, and persistence','Technology and speed','Formal language only','A large vocabulary'],c:0},
+  {ch:0,t:'\'Intrapersonal communication\' refers to:',o:['Communicating with a large audience','Sharing ideas with yourself','Formal business communication','Non-verbal signals'],c:1},
+  {ch:0,t:'Which of the following is a key word in the definition of communication?',o:['Speed','Volume','Sharing','Formatting'],c:2},
+  {ch:0,t:'The word \'understanding\' in communication means:',o:['Agreeing with the speaker','To perceive, interpret, and relate to what we already know','Reading written text carefully','Memorizing information'],c:1},
+  {ch:0,t:'What does \'meaning\' represent in communication?',o:['The tone of a message','What is shared through communication','The length of a message','The speed of delivery'],c:1},
+  {ch:0,t:'Which of the following best describes verbal communication?',o:['Body language and gestures','Written and spoken words','Facial expressions','Eye contact'],c:1},
+  {ch:0,t:'Non-verbal communication includes all of the following EXCEPT:',o:['Facial expressions','Gestures','Email messages','Body language'],c:2},
+  {ch:0,t:'Which listening type involves fully focusing on the speaker without distraction?',o:['Passive listening','Selective listening','Active listening','Critical listening'],c:2},
+  {ch:0,t:'Which of the following is NOT a barrier to effective communication?',o:['Noise','Language differences','Clear vocabulary','Emotional barriers'],c:2},
+  {ch:0,t:'In the communication process, the \'sender\' is responsible for:',o:['Decoding the message','Encoding and transmitting the message','Providing feedback','Choosing the channel'],c:1},
+  {ch:0,t:'\'Feedback\' in communication refers to:',o:['The original message','The medium used','The response from the receiver','The noise in the channel'],c:2},
+  {ch:0,t:'Which of the following is a benefit of effective communication in business?',o:['Reduced teamwork','Stronger relationships and improved career success','Less need for meetings','Reduced use of technology'],c:1},
+  {ch:0,t:'\'Cross-cultural communication\' refers to:',o:['Communication between different age groups','Communication across different cultural backgrounds','Online communication only','Formal written communication'],c:1},
+  {ch:0,t:'Which tip helps improve communication skills at work?',o:['Avoid listening to others','Think before you speak','Use jargon whenever possible','Keep all communication informal'],c:1},
+  {ch:0,t:'\'Body language\' is a form of which type of communication?',o:['Verbal','Written','Non-verbal','Digital'],c:2},
+  {ch:0,t:'Writing things down during a meeting helps you:',o:['Show disrespect to the speaker','Avoid understanding what was said','Not rely on memory and follow up accurately','Reduce meeting time'],c:2},
+  {ch:0,t:'Treating everyone equally in communication means:',o:['Using the same tone for everyone','Not talking down to anyone and treating others with respect','Giving everyone the same amount of time to speak','Only communicating with management'],c:1},
+  {ch:0,t:'Which of the following is a characteristic of good written communication?',o:['Long sentences and complex vocabulary','Being brief yet specific','Avoiding punctuation','Using slang'],c:1},
+  {ch:0,t:'\'Empathic listening\' means:',o:['Listening while multitasking','Only hearing the main points','Listening with understanding and emotional sensitivity','Listening for facts only'],c:2},
+  {ch:0,t:'Maintaining a positive attitude during communication:',o:['Has no effect on the receiver','Causes confusion','Positively affects how others respond to you','Is only important in personal life'],c:2},
+  {ch:0,t:'Which of the following improves communication clarity?',o:['Using complex technical jargon','Sending long emails without structure','Being specific and concise','Avoiding feedback'],c:2},
+  {ch:0,t:'When you have a lot to say, the best approach is often to:',o:['Send a very long email','Pick up the phone and call','Use text messages','Post a memo'],c:1},
+  {ch:0,t:'Anticipation in the storytelling communication model refers to:',o:['Ignoring the audience\'s reaction','Predicting and responding to audience reactions','Telling a story without feedback','Using props in a presentation'],c:1},
+  {ch:0,t:'Which of these is an example of \'sharing\' in communication?',o:['Keeping information private','Conveying thoughts or ideas to others','Writing notes for yourself only','Memorizing a speech'],c:1},
+  {ch:0,t:'The \'school of experience\' in learning communication is also known as:',o:['Formal education','Online learning','\'Hard knocks\'','Mentorship'],c:2},
+  {ch:0,t:'Communicating effectively is described in the book as:',o:['A natural talent only some people have','A teachable skill','An ability only leaders need','A temporary skill'],c:1},
+  {ch:0,t:'A \'blown presentation\' in business can damage your:',o:['Income only','Relationship with your family','Credibility','Physical health'],c:2},
+  // CH2 (1) Q31-60
+  {ch:1,t:'What is the first step in the report writing process?',o:['Writing the draft','Defining the problem and purpose','Editing the final copy','Distributing the report'],c:1},
+  {ch:1,t:'A report is generally defined as:',o:['A creative story','An organized presentation of facts and information','An informal email','A personal diary'],c:1},
+  {ch:1,t:'Primary sources of information include:',o:['Published books and articles','Interviews, questionnaires, and observations','Newspapers and magazines','Government websites'],c:1},
+  {ch:1,t:'Secondary sources of information refer to:',o:['Direct interviews with experts','Personal observations','Printed or published material written by others','Experimental data'],c:2},
+  {ch:1,t:'When organizing collected information, the writer should:',o:['Arrange ideas randomly','Arrange material into broad divisions and groups','Use only primary sources','Ignore contradictory data'],c:1},
+  {ch:1,t:'Data analysis in report writing involves:',o:['Writing the conclusion first','Examining collected data for errors and making proper edits','Skipping irrelevant data','Reformatting tables only'],c:1},
+  {ch:1,t:'The purpose of interpreting data is to:',o:['Present raw numbers only','Derive logical conclusions and meaning from data','Remove unnecessary information','Format the report'],c:1},
+  {ch:1,t:'Which of the following is NOT a step in the report writing process?',o:['Planning','Drafting','Publishing on social media','Revising'],c:2},
+  {ch:1,t:'An outline in report writing helps to:',o:['Replace the need for research','Show the document structure and save the writer time','Determine the audience','Edit grammar errors'],c:1},
+  {ch:1,t:'\'Scattershot proofing\' means:',o:['Proofreading line by line from start to finish','Letting your eyes roam around the page randomly to spot errors','Having someone else proofread','Using spell-check software only'],c:1},
+  {ch:1,t:'Which technology tool is commonly used for catching spelling errors?',o:['A thesaurus','A grammar book','Computer spell-check programs','A dictionary only'],c:2},
+  {ch:1,t:'When collecting information for a report, you should check secondary sources for:',o:['Accuracy of primary data','Bias or self-interest','Citation style','Word count'],c:1},
+  {ch:1,t:'The investigative approach in report writing requires planning:',o:['The printing format','How you will gather facts, who to survey, which experts to consult','The title page design','The distribution list'],c:1},
+  {ch:1,t:'After organizing data logically, the writer should next:',o:['Publish the report immediately','Print the report','Interpret the data to derive logical conclusions','Delete unnecessary sections'],c:2},
+  {ch:1,t:'Which of the following is a common proofreading technique?',o:['Reading only the first and last sentences','Checking figures, abbreviations, and technical equations','Ignoring minor punctuation','Only reading aloud'],c:1},
+  {ch:1,t:'Data should be arranged in report writing based on:',o:['The writer\'s preference','A logical basis such as time, quantity, or place','Alphabetical order only','Color coding'],c:1},
+  {ch:1,t:'Which of these is the correct order of the report writing process?',o:['Draft → Plan → Edit → Publish','Plan → Collect → Organize → Draft → Revise → Publish','Collect → Publish → Edit → Plan','Edit → Collect → Draft → Plan'],c:1},
+  {ch:1,t:'\'Revising\' a report mainly focuses on:',o:['Adding more pages','Adjusting content, reorganizing sections, and improving clarity','Changing the font and colors','Removing the conclusion'],c:1},
+  {ch:1,t:'Spell-check programs might miss errors involving:',o:['Misspelled words','Homonyms such as their/there/they\'re','Double letters','Capital letters'],c:1},
+  {ch:1,t:'The main goal of proofreading is to:',o:['Rewrite the entire report','Catch and correct errors before final submission','Change the report\'s purpose','Add more visuals'],c:1},
+  {ch:1,t:'Using a dictionary during report writing helps you:',o:['Find the longest words','Verify correct spelling when uncertain','Translate the report','Check grammar rules'],c:1},
+  {ch:1,t:'Which source type requires the most critical evaluation for bias?',o:['Primary sources','Secondary sources','Internal company memos','Personal interviews'],c:1},
+  {ch:1,t:'Summarizing research findings means:',o:['Copying data word for word','Condensing the main ideas from your research','Ignoring minor details','Only listing references'],c:1},
+  {ch:1,t:'The writing process step of \'editing\' focuses primarily on:',o:['Adding new research','Grammar, punctuation, and language accuracy','Choosing the topic','Designing the cover page'],c:1},
+  {ch:1,t:'What is the final step in the report writing process?',o:['Drafting','Planning','Publishing/distributing the report','Collecting data'],c:2},
+  {ch:1,t:'A questionnaire in report writing is classified as a:',o:['Secondary source','Primary source','Published reference','Government record'],c:1},
+  {ch:1,t:'When findings are extensive in a report, they should be:',o:['Removed entirely','Presented in summarized form','Placed in the introduction','Written in a separate document'],c:1},
+  {ch:1,t:'Which of the following describes the drafting stage of report writing?',o:['Editing the final copy','Writing the first version of the report following the outline','Distributing the report','Collecting raw data'],c:1},
+  {ch:1,t:'Before writing a report, identifying your audience helps to:',o:['Decide the font type','Choose appropriate language, tone, and level of detail','Determine the page count','Select the printing format'],c:1},
+  {ch:1,t:'Which of the following is an example of organizing collected information?',o:['Randomly listing all data points','Grouping material into logical categories relevant to the topic','Deleting conflicting data','Using only one type of source'],c:1},
+  // CH3 (2) Q61-90
+  {ch:2,t:'Which of the following is the FIRST element in a formal report?',o:['Introduction','Title page','Conclusion','Appendix'],c:1},
+  {ch:2,t:'The \'executive summary\' in a report is designed to:',o:['Provide detailed methodology','Give a brief overview of the report\'s key points','List all references','Present raw data tables'],c:1},
+  {ch:2,t:'The \'table of contents\' in a report helps readers:',o:['Understand the research method','Navigate the report and find specific sections quickly','Evaluate the writer\'s credibility','Identify the target audience'],c:1},
+  {ch:2,t:'The \'introduction\' of a report typically includes:',o:['Detailed findings and results','Background, purpose, and scope of the report','A list of all sources used','The final recommendations'],c:1},
+  {ch:2,t:'The \'body\' of a report contains:',o:['Only graphs and tables','The main findings, analysis, and discussion','The title and author\'s name','Acknowledgements only'],c:1},
+  {ch:2,t:'\'Recommendations\' in a report should be:',o:['Vague and general','Unrealistic and ambitious','Specific, concise, and realistic','Written only in bullet points'],c:2},
+  {ch:2,t:'The purpose of an \'appendix\' in a report is to:',o:['Summarize the main findings','Supplement the main body with additional detail','Replace the conclusion','List the author\'s qualifications'],c:1},
+  {ch:2,t:'According to the appendix algorithm, if information will NOT be needed by any reader, it should be:',o:['Placed in the appendix','Included in the main body','Not included in the report at all','Added to the glossary'],c:2},
+  {ch:2,t:'A \'glossary\' in a report provides:',o:['A list of recommended books','Definitions of technical terms used in the report','A summary of findings','The author\'s contact details'],c:1},
+  {ch:2,t:'The \'conclusion\' of a report should:',o:['Introduce new ideas not covered in the body','Restate the main findings and link back to the report\'s purpose','Only list sources','Present the research methodology'],c:1},
+  {ch:2,t:'A \'letter of transmittal\' in a formal report is used to:',o:['Summarize the entire report','Formally submit the report to the intended recipient','List data sources','Introduce the author'],c:1},
+  {ch:2,t:'The \'list of figures\' in a report helps the reader:',o:['Find specific visuals and their locations in the report','Understand the methodology','Evaluate the conclusion','Identify the report\'s audience'],c:0},
+  {ch:2,t:'Effective recommendations in a report must also be:',o:['As long as possible','Confidential','Realistic and feasible','Written in passive voice only'],c:2},
+  {ch:2,t:'Which part of a report restates the document\'s main topics?',o:['Introduction','Abstract','Conclusion','Appendix'],c:2},
+  {ch:2,t:'The \'abstract\' of a technical report describes:',o:['The author\'s biography','The subject so the reader knows what the document covers','The budget for the project','Raw data tables'],c:1},
+  {ch:2,t:'To test if recommendations are well written, you should:',o:['Ask a colleague to rewrite them','Extract them and read them in isolation to check if they still make sense','Add more detail to each one','Convert them to questions'],c:1},
+  {ch:2,t:'Information placed in the appendix is intended for readers who:',o:['Need it to follow the main argument','Require additional detail beyond the main body','Prefer short reports','Are non-technical'],c:1},
+  {ch:2,t:'Which section of the report is typically written last even though it appears first?',o:['Introduction','Body','Executive summary','Table of contents'],c:2},
+  {ch:2,t:'A formal report structure typically begins with:',o:['The conclusion','Appendices','Title page and executive summary','A list of references'],c:2},
+  {ch:2,t:'The scope of a report refers to:',o:['The total word count','The boundaries and extent of the topic covered','The number of visuals used','The report\'s font style'],c:1},
+  {ch:2,t:'Which element is placed immediately after the executive summary in a formal report?',o:['Appendix','Conclusion','Table of contents','Glossary'],c:2},
+  {ch:2,t:'In the appendix algorithm, if information needs to be referred to several times, it should be placed:',o:['In the appendix','In the main body','In a footnote','In the glossary'],c:1},
+  {ch:2,t:'The introduction of a report does NOT typically include:',o:['Background information','Purpose of the report','Detailed statistical analysis','Scope of the study'],c:2},
+  {ch:2,t:'Which section provides definitions for specialized vocabulary used in the report?',o:['Introduction','Abstract','Appendix','Glossary'],c:3},
+  {ch:2,t:'A \'list of figures\' is placed:',o:['After the conclusion','Before the main body, following the table of contents','In the appendix','On the title page'],c:1},
+  {ch:2,t:'Which part of a formal report is equivalent to the \'conclusion\' in an email?',o:['The introduction','The abstract','The conclusion/recommendations section','The letter of transmittal'],c:2},
+  {ch:2,t:'The main body of the report should NOT contain:',o:['Findings','Analysis','Topics covered in depth','The author\'s personal opinions without evidence'],c:3},
+  {ch:2,t:'A good way to check recommendations is to ask:',o:['Do they still make sense when read separately?','Are they longer than one page?','Do they use passive voice?','Do they repeat the introduction?'],c:0},
+  {ch:2,t:'The executive summary should be written:',o:['Before starting any research','At the beginning of the writing process','After the body of the report is complete','As part of the appendix'],c:2},
+  {ch:2,t:'Which of the following is part of a technical report structure?',o:['A fictional narrative','Letter of transmittal, title page, abstract, body','Social media links','Personal reflections'],c:1},
+  // CH4 (3) Q91-110
+  {ch:3,t:'Technical writing is primarily defined as writing that:',o:['Uses creative metaphors and storytelling','Communicates complex technical or specialized information clearly','Focuses on entertainment','Is written only for academic journals'],c:1},
+  {ch:3,t:'Which of the following is a key characteristic of technical writing?',o:['Informal and personal tone','Clarity, accuracy, and conciseness','Use of fictional examples','Long and complex sentences'],c:1},
+  {ch:3,t:'The ABC format in technical writing stands for:',o:['Abstract, Body, Conclusion','Accuracy, Brevity, Clarity','Analysis, Background, Context','Audience, Brief, Content'],c:0},
+  {ch:3,t:'In the ABC format, the \'abstract\' serves to:',o:['List all technical terms','Describe the subject so the reader knows what the document covers','Provide the bibliography','Explain the research methodology in detail'],c:1},
+  {ch:3,t:'The \'body\' section of a technical document is:',o:['The shortest section','The majority of the document covering topics in depth','A summary of findings','Only for data tables'],c:1},
+  {ch:3,t:'Technical writing should avoid:',o:['Numbered lists','Precise vocabulary','Ambiguity and vague language','Structured organization'],c:2},
+  {ch:3,t:'\'Specific to general\' organization in technical writing means:',o:['Starting with broad categories and drilling down','Starting with many specific ideas then organizing into sub-categories','Listing ideas alphabetically','Writing conclusions before findings'],c:1},
+  {ch:3,t:'\'General to specific\' organization means:',o:['Starting with specific details first','Starting with a few categories of ideas then going deeper','Random organization of ideas','Writing introduction last'],c:1},
+  {ch:3,t:'After completing an outline, a technical writer typically:',o:['Submits the report immediately','Begins writing the first draft','Deletes the outline','Requests peer review first'],c:1},
+  {ch:3,t:'When revising a technical document, the writer should focus on:',o:['Changing the topic','Adjusting content and improving organization for clarity','Increasing the word count','Adding more graphics without regard to content'],c:1},
+  {ch:3,t:'Technical writing audiences typically expect:',o:['Entertaining narratives','Accurate, precise, and well-organized information','Informal language and humor','Lengthy philosophical discussions'],c:1},
+  {ch:3,t:'The purpose of creating an outline before drafting is to:',o:['Replace the need for research','Identify the conclusion before writing the body','Show the document structure and make writing easier','Determine the visual design'],c:2},
+  {ch:3,t:'Which of the following is an example of a technical document?',o:['A novel','A user manual','A personal diary','A short story'],c:1},
+  {ch:3,t:'Technical writing typically uses which type of language?',o:['Figurative and poetic','Informal and colloquial','Precise and objective','Emotional and persuasive'],c:2},
+  {ch:3,t:'Organizing content in a technical document requires the writer to:',o:['Write whatever comes to mind first','Plan the structure and arrange ideas logically','Use personal anecdotes throughout','Avoid using headings'],c:1},
+  {ch:3,t:'In technical writing, using headings and subheadings helps to:',o:['Make the document look longer','Guide the reader through the content','Replace the need for an outline','Reduce the word count'],c:1},
+  {ch:3,t:'Most technical writers prefer to:',o:['Revise during the drafting stage','Wait until the draft is complete before revising','Skip the revision stage','Publish without reviewing'],c:1},
+  {ch:3,t:'The summary or abstract of a technical report is typically written:',o:['Before the body','After the body is drafted','Before any research is done','By a different person'],c:1},
+  {ch:3,t:'Which stage of technical writing involves checking for grammar and punctuation?',o:['Planning','Drafting','Editing and proofreading','Publishing'],c:2},
+  {ch:3,t:'Technical writing must be adapted based on the:',o:['Writer\'s preferences only','Audience\'s background and knowledge level','Length of the document','Type of software used'],c:1},
+  // CH5 (4) Q111-140
+  {ch:4,t:'Reports are classified as formal or informal based on:',o:['The writer\'s style','The purpose, length, and structure of the report','The software used','The number of pages'],c:1},
+  {ch:4,t:'A \'formal report\' is characterized by:',o:['Casual language and no structure','A standardized structure with sections like abstract and appendix','Being written in first person','Having no references'],c:1},
+  {ch:4,t:'An \'informal report\' is typically:',o:['Longer than a formal report','Written in memo or email format with a simpler structure','Only used for government purposes','Always anonymous'],c:1},
+  {ch:4,t:'A \'statutory report\' is one that:',o:['Is written for personal use','Is required by law or regulation','Is produced annually for marketing','Is only used internally'],c:1},
+  {ch:4,t:'A \'non-statutory report\' is:',o:['Required by law','Not required by law but may be requested by management','Only written in informal format','Never submitted externally'],c:1},
+  {ch:4,t:'A \'progress report\' is used to communicate:',o:['Final results of a project','Updates on the status of ongoing work','Financial statements','Employee grievances'],c:1},
+  {ch:4,t:'A \'feasibility report\' evaluates:',o:['Employee performance','Whether a proposed plan or project is practical and possible','The history of a company','Financial losses'],c:1},
+  {ch:4,t:'An \'investigative report\' is written to:',o:['Present routine updates','Examine a specific problem or incident in detail','Introduce a new product','Summarize daily activities'],c:1},
+  {ch:4,t:'Which type of report presents data collected through research without conclusions?',o:['Analytical report','Informational report','Feasibility report','Statutory report'],c:1},
+  {ch:4,t:'An \'analytical report\' differs from an informational report because it:',o:['Contains only data','Interprets data and provides recommendations','Has no structure','Is written informally'],c:1},
+  {ch:4,t:'A \'research report\' is most commonly produced in:',o:['Sales departments','Academic and scientific settings','Construction sites','Customer service departments'],c:1},
+  {ch:4,t:'Which type of report would a company use to describe an accident at the workplace?',o:['Progress report','Feasibility report','Incident/investigative report','Annual report'],c:2},
+  {ch:4,t:'A \'periodic report\' is one that is produced:',o:['Once in a company\'s lifetime','Only when requested by clients','At regular intervals such as weekly, monthly, or annually','Only during emergencies'],c:2},
+  {ch:4,t:'The four main classifications of reports mentioned in the book are:',o:['Long, short, medium, and detailed','Formal, informal, statutory, and non-statutory','Technical, creative, academic, and personal','Internal, external, public, and private'],c:1},
+  {ch:4,t:'Which of the following is an example of a statutory report?',o:['A meeting summary','A company\'s annual financial report required by law','A personal progress update','An email update to a manager'],c:1},
+  {ch:4,t:'A \'short report\' is usually:',o:['More than 10 pages','Written without any headings','Between one and five pages with a simple structure','Always submitted orally'],c:2},
+  {ch:4,t:'The statement of findings in a research report should use:',o:['Technical jargon exclusively','Non-technical language so all concerned can understand it','Only numerical data','Informal abbreviations'],c:1},
+  {ch:4,t:'After the introduction, a research report must contain:',o:['The bibliography','The statement of findings and recommendations','The table of contents','The executive summary'],c:1},
+  {ch:4,t:'Extensive findings in a research report should be presented in:',o:['Full length in the introduction','Summarized form','A separate document','Oral presentation only'],c:1},
+  {ch:4,t:'Which type of report is most likely to include a SWOT analysis?',o:['Progress report','Analytical or feasibility report','Incident report','Periodic report'],c:1},
+  {ch:4,t:'An internal report is distributed:',o:['To the general public','To government agencies only','Within the organization to staff or management','Internationally'],c:2},
+  {ch:4,t:'An external report is distributed to:',o:['Internal departments only','Parties outside the organization','Only the CEO','Anonymous recipients'],c:1},
+  {ch:4,t:'Which report type is typically the most detailed and longest?',o:['Informal report','Progress report','Formal report','Email report'],c:2},
+  {ch:4,t:'A feasibility report is typically written BEFORE:',o:['A project is completed','A project is started, to determine if it should proceed','An incident occurs','Annual financial audits'],c:1},
+  {ch:4,t:'Which report type focuses specifically on evaluating employee performance?',o:['Feasibility report','Appraisal/performance report','Research report','Incident report'],c:1},
+  {ch:4,t:'A \'trip report\' is used to document:',o:['Company financial losses','Observations and outcomes from a business trip','Employee complaints','Marketing strategies'],c:1},
+  {ch:4,t:'Which part of a research report is written in non-technical language?',o:['The methodology section','The bibliography','The statement of findings','The appendix'],c:2},
+  {ch:4,t:'A meeting report (minutes) typically records:',o:['Only decisions made in a meeting','Discussions, decisions, and action items from a meeting','Attendance only','Personal opinions of participants'],c:1},
+  {ch:4,t:'A \'laboratory report\' is an example of which type?',o:['Informal report','Non-statutory report','Technical/scientific research report','Annual report'],c:2},
+  {ch:4,t:'Which of the following is NOT a type of business report?',o:['Sales report','Market research report','Personal diary','Budget report'],c:2},
+  // CH6 (5) Q141-200
+  {ch:5,t:'What is the primary goal of a professional presentation?',o:['To entertain the audience','To communicate information clearly and persuasively to an audience','To demonstrate technical skills','To fill time in a meeting'],c:1},
+  {ch:5,t:'The FIRST step in preparing a presentation is:',o:['Designing the slides','Defining your purpose and understanding your audience','Memorizing your script','Choosing the venue'],c:1},
+  {ch:5,t:'A strong presentation opening should:',o:['Begin with an apology','Start slowly to ease the audience in','Grab the audience\'s attention immediately','List all the slides first'],c:2},
+  {ch:5,t:'Using body language effectively in a presentation includes:',o:['Avoiding eye contact','Standing still throughout','Using gestures and maintaining eye contact to engage the audience','Turning your back to the audience'],c:2},
+  {ch:5,t:'Visual aids in presentations should be:',o:['As complex as possible to show depth of knowledge','Filled with text','Clear, simple, and supportive of what the speaker is saying','Only used in academic presentations'],c:2},
+  {ch:5,t:'Which of the following is a characteristic of a good presenter?',o:['Reading directly from slides','Speaking quickly to cover more content','Making eye contact and speaking clearly and confidently','Avoiding questions from the audience'],c:2},
+  {ch:5,t:'\'Presentation anxiety\' can be managed by:',o:['Avoiding presentations altogether','Practicing and preparing thoroughly','Memorizing every word of the script','Speaking louder than usual'],c:1},
+  {ch:5,t:'In a presentation, the conclusion should:',o:['Introduce new topics not covered in the body','Summarize the main points and provide a clear closing message','List all sources used','Begin with an apology'],c:1},
+  {ch:5,t:'Which type of presentation structure follows: Introduction → Main Points → Conclusion?',o:['The STAR method','The mind map approach','The three-part presentation structure','The Q&A format'],c:2},
+  {ch:5,t:'Effective use of pauses during a presentation helps to:',o:['Suggest the presenter forgot their notes','Lose the audience\'s attention','Emphasize key points and give the audience time to absorb information','Fill time when slides are loading'],c:2},
+  {ch:5,t:'Which of the following should be AVOIDED in a presentation?',o:['Eye contact with the audience','Clear and audible speech','Reading word-for-word from a script','Using visual aids'],c:2},
+  {ch:5,t:'When presenting to a large audience, your voice should be:',o:['Soft and quiet','Projected clearly so all can hear','Monotone to avoid distraction','Extremely fast to save time'],c:1},
+  {ch:5,t:'Slide content in a presentation should follow the rule of:',o:['More text is better','One idea per slide with minimal text','No visuals, only text','Different font for every slide'],c:1},
+  {ch:5,t:'A presenter should practice their presentation to:',o:['Memorize it word for word','Time themselves and improve delivery fluency','Avoid changes to content','Reduce the number of slides'],c:1},
+  {ch:5,t:'Handling audience questions professionally means:',o:['Ignoring difficult questions','Answering briefly without elaboration','Listening carefully, then responding clearly and respectfully','Referring all questions to a colleague'],c:2},
+  {ch:5,t:'Good body language during a presentation includes all EXCEPT:',o:['Maintaining eye contact','Using appropriate hand gestures','Crossing arms defensively','Standing with open, confident posture'],c:2},
+  {ch:5,t:'A PowerPoint presentation should contain slides that are:',o:['Overloaded with detailed text','Colorful but disorganized','Visually clean with key points only','Written in very small font'],c:2},
+  {ch:5,t:'Which of the following is the most important element of any presentation?',o:['Slide animations','The number of slides','The clarity and relevance of the message','The length of the presentation'],c:2},
+  {ch:5,t:'\'Signposting\' in presentations refers to:',o:['Using physical signs in the room','Verbal cues that guide the audience through the structure','Adding arrows on slides only','Writing headings in large font'],c:1},
+  {ch:5,t:'The best way to start a presentation and immediately engage the audience is to:',o:['Thank everyone for attending first','Open with a compelling question, fact, or story','Read the agenda aloud','Show the last slide first'],c:1},
+  {ch:5,t:'A CV is described as a self-marketing tool because:',o:['It lists your failures and weaknesses','It presents your professional qualifications to attract employers','It replaces a job application form','It is written by your employer'],c:1},
+  {ch:5,t:'A CV professional summary should be:',o:['At least two pages long','Written in four sentences or less highlighting key skills and accomplishments','Only focused on educational background','Written in the third person always'],c:1},
+  {ch:5,t:'Work experience in a CV should be listed in:',o:['Alphabetical order by company name','Random order','Reverse-chronological order','Order of personal preference'],c:2},
+  {ch:5,t:'Which of the following should be included in the contact information section of a CV?',o:['Religious beliefs','Full name, phone number, and professional email address','Personal social media accounts','Home address only'],c:1},
+  {ch:5,t:'Skills listed in a CV can be categorized as:',o:['Short-term and long-term','Hard, soft, and technical skills','Academic and social','Primary and secondary'],c:1},
+  {ch:5,t:'What is the first step when creating a CV?',o:['Designing the layout','Writing the professional summary','Gathering all essential career details including education and experience','Listing references'],c:2},
+  {ch:5,t:'Publications and presentations should be included in a CV when:',o:['You have more than ten publications','You wrote papers or participated in conferences','Only if applying for academic positions','They are more than five years old'],c:1},
+  {ch:5,t:'Certifications or licenses in a CV should include:',o:['Any item you are planning to complete in the future','Only expired certifications','Specialized training with completion dates','All school subjects you studied'],c:2},
+  {ch:5,t:'Professional affiliations in a CV refer to:',o:['Friend groups on social media','Memberships to industry organizations','Past employers\' names','Volunteer experiences only'],c:1},
+  {ch:5,t:'When preparing a CV, listing \'awards and honors\' demonstrates:',o:['Personal hobbies','Recognitions and achievements earned in your career','Physical appearance','Political affiliations'],c:1},
+  // Comprehensive Q171-200
+  {ch:0,t:'\'Communicare\' in Latin means:',o:['To speak','To listen','To share or make common','To write'],c:2},
+  {ch:0,t:'Which of the following best describes a \'process\' in communication?',o:['A static single action','A dynamic activity that changes based on context','A one-way transmission of data','A formal written exchange'],c:1},
+  {ch:3,t:'The ABC format is used in which type of writing?',o:['Creative fiction','Informal emails','Technical writing first drafts','Personal diaries'],c:2},
+  {ch:2,t:'What makes an executive summary effective?',o:['Including every detail from the report','Being as long as the main body','Being brief and capturing the report\'s key points','Repeating the introduction word for word'],c:2},
+  {ch:0,t:'Which communication skill involves understanding and adapting to cultural differences?',o:['Passive listening','Technical writing','Cross-cultural communication','Formal reporting'],c:2},
+  {ch:2,t:'Which section of a report tells the reader the report\'s boundary and extent of coverage?',o:['Conclusion','Appendix','Scope','Abstract'],c:2},
+  {ch:4,t:'A report that must be filed with a regulatory authority is classified as:',o:['Informal','Non-statutory','Statutory','Analytical'],c:2},
+  {ch:5,t:'During a presentation, making eye contact with the audience helps to:',o:['Distract the audience','Build rapport and show confidence','Replace the need for slides','Speed up the presentation'],c:1},
+  {ch:1,t:'Which of the following is a primary source of data for a report?',o:['An encyclopedia','A published magazine article','A direct interview with an expert','A government website'],c:2},
+  {ch:3,t:'The \'conclusion\' format in technical writing restates:',o:['New ideas not covered in the body','The document\'s main topics and wraps up the argument','The methodology in detail','The list of figures'],c:1},
+  {ch:0,t:'Which of the following accurately describes \'sharing\' in the communication process?',o:['Keeping information to yourself','Conveying thoughts, feelings, or ideas to others','Writing information without an audience','Listening passively'],c:1},
+  {ch:4,t:'A report that examines whether a new office branch is financially viable would be a:',o:['Progress report','Incident report','Feasibility report','Annual report'],c:2},
+  {ch:5,t:'In a presentation, \'signposting\' phrases include all EXCEPT:',o:['\'Moving on to my next point...\'','\'To summarize what we have discussed...\'','\'As I mentioned earlier...\'','\'In conclusion of the quarterly budget surplus...\''],c:3},
+  {ch:3,t:'Organizing a technical document from \'general to specific\' means:',o:['Starting with many details and ending broadly','Beginning with broad categories then drilling into specifics','Using alphabetical order','Writing conclusions first'],c:1},
+  {ch:2,t:'Which element helps the reader locate visuals in a formal report?',o:['Glossary','Abstract','List of figures','Letter of transmittal'],c:2},
+  {ch:5,t:'In a CV, your professional summary should focus on:',o:['Your future career plans only','Your strongest accomplishments and skills in four sentences or less','A complete job history','Your educational timeline'],c:1},
+  {ch:2,t:'Which of these is a feature of formal report writing?',o:['Conversational tone and bullet points only','Standardized sections and objective, formal language','First-person narrative throughout','No references or citations'],c:1},
+  {ch:0,t:'Active listening in communication requires:',o:['Planning your reply while the other person speaks','Fully concentrating on the speaker and providing feedback','Only hearing keywords','Multitasking while listening'],c:1},
+  {ch:2,t:'A \'letter of transmittal\' is placed:',o:['At the end of the report','In the appendix','Before the title page or as the first page of a formal report','After the conclusion'],c:2},
+  {ch:4,t:'The main difference between a formal and informal report is:',o:['The topic covered','The structure, length, and level of formality','The type of data used','The number of writers'],c:1},
+  {ch:3,t:'In technical writing, ambiguity should be:',o:['Encouraged for creative expression','Avoided to ensure clarity and precision','Used in conclusions only','Limited to the abstract'],c:1},
+  {ch:4,t:'Which report is used to monitor the ongoing development of a project?',o:['Feasibility report','Annual report','Progress report','Incident report'],c:2},
+  {ch:5,t:'A CV should list education credentials including all EXCEPT:',o:['Degrees earned','Honors and awards','Thesis or dissertation titles','Names of all classmates'],c:3},
+  {ch:0,t:'Which of the following describes the role of \'noise\' in the communication model?',o:['It enhances the clarity of the message','It is any interference that distorts or disrupts the message','It refers to the volume of the speaker\'s voice','It is feedback from the audience'],c:1},
+  {ch:2,t:'The purpose of recommendations in a report is to:',o:['Restate the findings in a different way','Suggest specific actions to address problems identified in the report','List the research sources','Introduce the report topic'],c:1},
+  {ch:5,t:'When presenting slides, text on each slide should be:',o:['A complete paragraph for each point','Minimal—key words and phrases only','In very small font to include more content','Written in full sentences always'],c:1},
+  {ch:5,t:'A professional CV email address should be:',o:['A nickname from high school','Any random username','A professional address based on your real name','Your social media handle'],c:2},
+  {ch:4,t:'Which of the following is the best description of a \'periodic report\'?',o:['A one-time detailed investigation','A report produced at regular scheduled intervals','A report produced only in emergencies','An informal memo'],c:1},
+  {ch:1,t:'In a research report, findings should be expressed in non-technical language so that:',o:['The writer can avoid technical details','All concerned parties can easily understand them','The report appears less formal','The appendix can be eliminated'],c:1},
+  {ch:5,t:'Which of the following BEST summarizes the overall purpose of the Report Writing course (HU221)?',o:['To teach students only creative writing techniques','To develop communication, technical writing, and professional reporting skills','To train students in public speaking only','To focus exclusively on grammar and punctuation'],c:1}
+];
+
+const QUESTIONS = RAW.map((q,i)=>({...q, id:i+1}));
+const GROUPS = [
+  {name:'المجموعة الأولى', desc:'أسئلة 1–50', qs: QUESTIONS.slice(0,50)},
+  {name:'المجموعة الثانية', desc:'أسئلة 51–100', qs: QUESTIONS.slice(50,100)},
+  {name:'المجموعة الثالثة', desc:'أسئلة 101–150', qs: QUESTIONS.slice(100,150)},
+  {name:'المجموعة الرابعة', desc:'أسئلة 151–200', qs: QUESTIONS.slice(150,200)},
+];
+
+// ===== STATE =====
+let cfg = {count:60, time:90, pass:60, reveal:true, expl:true, shuffle:true};
+let examQ=[], cur=0, answers={}, timerID=null, timeLeft=0;
+let history=[], browseCh='all';
+
+const LABELS = ['A','B','C','D'];
+
+// ===== UTILS =====
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  if(id==='browseScreen') renderBrowse();
+  if(id==='historyScreen') renderHistory();
+  if(id==='groupsScreen') renderGroups();
+  if(id==='chaptersScreen') renderChapters();
+}
+function tog(id){ $(id).classList.toggle('on'); }
+
+// ===== INIT =====
+function init(){
+  renderGroups();
+  updateHomeStats();
+}
+
+function updateHomeStats(){
+  $('statAttempts').textContent = history.length;
+  if(!history.length){ $('statBest').textContent='—'; $('statAvg').textContent='—'; return; }
+  const scores = history.map(h=>h.score);
+  $('statBest').textContent = Math.max(...scores)+'%';
+  $('statAvg').textContent = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%';
+  $('randomLabel').textContent = `${cfg.count} سؤال عشوائي مع توقيت ${cfg.time} دقيقة`;
+}
+
+// ===== GROUPS =====
+function renderGroups(){
+  const el = $('groupsList');
+  el.innerHTML = GROUPS.map((g,i)=>{
+    const done = history.filter(h=>h.source===`group${i}`);
+    const best = done.length ? Math.max(...done.map(h=>h.score)) : null;
+    return `<div class="group-card" onclick="startGroupExam(${i})">
+      <div class="group-dot ${DOT_CLASS[i+1]||DOT_CLASS[i]}"></div>
+      <div class="group-info">
+        <h3>${g.name}</h3>
+        <p>${g.desc} • ${g.qs.length} سؤال${best!==null?' • أعلى: '+best+'%':' • لم تبدأ بعد'}</p>
+      </div>
+      <div class="group-progress">
+        <div class="group-pct" style="color:${best!==null?(best>=cfg.pass?'var(--green)':'var(--red)'):'var(--muted)'}">${best!==null?best+'%':'—'}</div>
+        <div class="group-bar"><div class="group-bar-fill ${BAR_CLASS[i+1]||BAR_CLASS[i]}" style="width:${best||0}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function startGroupExam(idx){
+  const g = GROUPS[idx];
+  examQ = shuffle(g.qs).slice(0, Math.min(50, g.qs.length));
+  cur=0; answers={};
+  const src = `group${idx}`;
+  showScreen('examScreen');
+  renderQ();
+  startTimer(cfg.time*60);
+  examQ._source = src;
+}
+
+// ===== CHAPTERS =====
+function renderChapters(){
+  const el = $('chaptersList');
+  el.innerHTML = CH_AR.map((name,i)=>{
+    const qs = QUESTIONS.filter(q=>q.ch===i);
+    const done = history.filter(h=>h.source===`ch${i}`);
+    const best = done.length ? Math.max(...done.map(h=>h.score)) : null;
+    return `<div class="group-card" onclick="startChapterExam(${i})">
+      <div class="group-dot ${DOT_CLASS[i]}"></div>
+      <div class="group-info">
+        <h3>الباب ${i+1}: ${name}</h3>
+        <p>${qs.length} سؤال${best!==null?' • أعلى: '+best+'%':''}</p>
+      </div>
+      <div class="group-progress">
+        <div class="group-pct" style="color:${best!==null?(best>=cfg.pass?'var(--green)':'var(--red)'):'var(--muted)'}">${best!==null?best+'%':'—'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function startChapterExam(chIdx){
+  const qs = QUESTIONS.filter(q=>q.ch===chIdx);
+  examQ = shuffle(qs);
+  cur=0; answers={};
+  examQ._source = `ch${chIdx}`;
+  showScreen('examScreen');
+  renderQ();
+  startTimer(cfg.time*60);
+}
+
+// ===== EXAM =====
+function startRandomExam(){
+  examQ = shuffle(QUESTIONS).slice(0, Math.min(cfg.count, QUESTIONS.length));
+  cur=0; answers={};
+  examQ._source = 'random';
+  showScreen('examScreen');
+  renderQ();
+  startTimer(cfg.time*60);
+}
+
+function startCustomExam(){
+  const count = parseInt($('cCount').value)||30;
+  const time = parseInt($('cTime').value)||45;
+  const ch = $('cChapter').value;
+  let pool = ch==='all' ? QUESTIONS : QUESTIONS.filter(q=>q.ch===parseInt(ch));
+  examQ = shuffle(pool).slice(0, Math.min(count, pool.length));
+  cur=0; answers={};
+  examQ._source = 'custom';
+  showScreen('examScreen');
+  renderQ();
+  startTimer(time*60);
+}
+
+function renderQ(){
+  const q = examQ[cur];
+  const tot = examQ.length;
+  $('qIdx').textContent = cur+1;
+  $('qTot').textContent = tot;
+  $('progFill').style.width = ((cur+1)/tot*100)+'%';
+  $('qTag').innerHTML = `<span class="chapter-tag ${CH_CLASS[q.ch]}">الباب ${q.ch+1}: ${CH_AR[q.ch]}</span> سؤال ${q.id}`;
+  $('qTxt').textContent = q.t;
+  $('explBox').style.display='none';
+
+  const opts = cfg.shuffle ? shuffle(q.o.map((o,i)=>({t:o,orig:i}))) : q.o.map((o,i)=>({t:o,orig:i}));
+  q._opts = opts;
+
+  const list = $('optsList');
+  list.innerHTML='';
+  opts.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-label">${LABELS[i]}</span>${opt.t}`;
+    const ans = answers[cur];
+    if(ans!==undefined){
+      btn.disabled=true;
+      if(opt.orig===q.c) btn.classList.add(ans===i?'correct':'reveal-correct');
+      else if(ans===i) btn.classList.add('wrong');
+    } else {
+      btn.onclick=()=>selectAns(i,q,opts);
+    }
+    list.appendChild(btn);
+  });
+  if(answers[cur]!==undefined) showExpl(q);
+  $('prevBtn').disabled = cur===0;
+  $('nextBtn').textContent = cur===examQ.length-1 ? '✓ إنهاء الامتحان' : 'التالي →';
+  $('nextBtn').onclick = cur===examQ.length-1 ? endExam : ()=>navQ(1);
+}
+
+function selectAns(idx,q,opts){
+  answers[cur]=idx;
+  document.querySelectorAll('.opt').forEach((btn,i)=>{
+    btn.disabled=true;
+    if(opts[i].orig===q.c) btn.classList.add(answers[cur]===i?'correct':'reveal-correct');
+    else if(answers[cur]===i) btn.classList.add('wrong');
+  });
+  showExpl(q);
+}
+
+function showExpl(q){
+  // No explanations in this bank but structure ready
+}
+
+function navQ(dir){
+  if(cur+dir<0||cur+dir>=examQ.length) return;
+  cur+=dir; renderQ();
+}
+
+function confirmEnd(){
+  if(confirm('هتنهي الامتحان دلوقتي؟')) endExam();
+}
+
+function startTimer(secs){
+  clearInterval(timerID);
+  timeLeft=secs;
+  updateTimerDisplay();
+  timerID=setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft<=0){ clearInterval(timerID); endExam(); }
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timeLeft/60), s=timeLeft%60;
+  const el=$('timerEl');
+  el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.className='timer'+(timeLeft<300?' warn':'');
+}
+
+function endExam(){
+  clearInterval(timerID);
+  let correct=0,wrong=0,skip=0;
+  examQ.forEach((q,i)=>{
+    const a=answers[i];
+    if(a===undefined){skip++;}
+    else{
+      const orig = q._opts ? q._opts[a].orig : a;
+      if(orig===q.c) correct++; else wrong++;
+    }
+  });
+  const pct=Math.round(correct/examQ.length*100);
+  const pass=pct>=cfg.pass;
+  $('bigScore').textContent=pct+'%';
+  $('bigScore').className='big-score '+(pass?'pass':'fail');
+  $('resultLbl').textContent=pass?'🎉 مبروك! اجتزت الامتحان':'حاول مرة ثانية، انت قادر! 💪';
+  $('bkCorrect').textContent=correct;
+  $('bkWrong').textContent=wrong;
+  $('bkSkip').textContent=skip;
+  history.unshift({date:new Date().toLocaleDateString('ar-EG'), score:pct, correct, wrong, skip, total:examQ.length, pass, source:examQ._source||'random'});
+  updateHomeStats();
+  showScreen('resultScreen');
+}
+
+// ===== REVIEW =====
+function goReview(){
+  const list=$('revList');
+  list.innerHTML='';
+  examQ.forEach((q,i)=>{
+    const a=answers[i];
+    const orig=a!==undefined&&q._opts?q._opts[a].orig:a;
+    const isCorrect=a!==undefined&&orig===q.c;
+    const isSkip=a===undefined;
+    const div=document.createElement('div');
+    div.className='rev-item'+((!isCorrect&&!isSkip)?' wrong-item':'');
+    div.dataset.s=isSkip?'skip':isCorrect?'correct':'wrong';
+    div.innerHTML=`<span class="status-badge ${isCorrect?'sb-correct':isSkip?'sb-skip':'sb-wrong'}">${isCorrect?'✅ صح':isSkip?'⏭ لم يُجب':'❌ غلط'}</span>
+    <div class="chapter-tag ${CH_CLASS[q.ch]}" style="margin-bottom:6px;display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px">الباب ${q.ch+1}</div>
+    <div class="rev-q">${q.t}</div>
+    <div class="rev-ans">الإجابة الصحيحة: <span>${q.o[q.c]}</span></div>`;
+    list.appendChild(div);
+  });
+  showScreen('reviewScreen');
+}
+
+function filterRev(type,btn){
+  document.querySelectorAll('#reviewScreen .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#revList .rev-item').forEach(item=>{
+    item.style.display=(type==='all'||item.dataset.s===type)?'block':'none';
+  });
+}
+
+// ===== BROWSE =====
+function setBrowseCh(ch,btn){
+  browseCh=ch;
+  document.querySelectorAll('#browseFilter .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBrowse();
+}
+
+function renderBrowse(){
+  const q=$('searchEl').value.toLowerCase();
+  const list=$('browseList');
+  const filtered=QUESTIONS.filter(item=>{
+    const chMatch=browseCh==='all'||item.ch===browseCh;
+    const sMatch=!q||item.t.toLowerCase().includes(q)||item.o.some(o=>o.toLowerCase().includes(q));
+    return chMatch&&sMatch;
+  }).slice(0,60);
+  if(!filtered.length){list.innerHTML='<div class="no-results">لا توجد نتائج مطابقة 🔍</div>';return;}
+  list.innerHTML=filtered.map(item=>`<div class="browse-item">
+    <span class="chapter-tag ${CH_CLASS[item.ch]}" style="font-size:11px;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:6px">الباب ${item.ch+1}: ${CH_AR[item.ch]}</span>
+    <div class="browse-q">${item.t}</div>
+    <div class="browse-ans">الإجابة الصحيحة: <span>${item.o[item.c]}</span></div>
+  </div>`).join('');
+}
+
+// ===== HISTORY =====
+function renderHistory(){
+  const el=$('histList');
+  if(!history.length){el.innerHTML='<div class="no-results">لا توجد امتحانات سابقة بعد</div>';return;}
+  el.innerHTML=history.map((h,i)=>`<div class="hist-item">
+    <div>
+      <div style="font-size:14px;font-weight:600">${h.source==='random'?'عشوائي':h.source.startsWith('group')?'مجموعة '+(parseInt(h.source.replace('group',''))+1):h.source.startsWith('ch')?'الباب '+(parseInt(h.source.replace('ch',''))+1):'مخصص'}</div>
+      <div class="hist-meta">${h.date} • ${h.total} سؤال • ✅${h.correct} ❌${h.wrong} ⏭${h.skip}</div>
+    </div>
+    <div class="hist-score ${h.pass?'pass':'fail'}">${h.score}%</div>
+  </div>`).join('');
+}
+
+function clearHistory(){
+  if(confirm('هتمسح كل سجل النتائج؟')){ history=[]; updateHomeStats(); renderHistory(); }
+}
+
+// ===== SETTINGS =====
+function saveSettings(){
+  cfg.count=parseInt($('sCount').value)||60;
+  cfg.time=parseInt($('sTime').value)||90;
+  cfg.pass=parseInt($('sPass').value)||60;
+  cfg.reveal=$('tReveal').classList.contains('on');
+  cfg.expl=$('tExpl').classList.contains('on');
+  cfg.shuffle=$('tShuffle').classList.contains('on');
+  updateHomeStats();
+  showScreen('homeScreen');
+}
+
+init();
+</script>
+</body>
+</html>
